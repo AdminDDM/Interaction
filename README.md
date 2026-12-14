@@ -1,1 +1,100 @@
 # Interaction
+
+Interaction adds a radial menu for social gestures in Minecraft. Look at another player to thank them, shake hands, hug them, and more. Each gesture uses Minecraft's own particles, sounds, and messages rather than character animations.
+
+<img src="src/main/resources/assets/interaction/icon.png" width="104" alt="Interaction mod icon">
+
+## Installation
+
+**Interaction 1.0.0** is for **Minecraft Java Edition 26.1.2**. It requires **Java 25 or later**, [Fabric Loader](https://fabricmc.net/use/installer/) **0.19.3 or later**, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+
+- **Client:** Put the Interaction JAR and Fabric API in your client's `mods` folder. This is all you need for the wheel and local effects.
+- **Server (optional):** Put the same Interaction JAR and Fabric API in the Fabric server's `mods` folder for shared effects and incoming-action rules. Players without the mod can receive gestures, but only players with it can open the wheel and start a gesture or edit their own rules. There is no separate Paper or Spigot plugin for this release.
+
+## Using the wheel
+
+1. Aim at another player and hold **Left Alt**. Their name appears above the wheel.
+2. Hover an action and release the key, or **left-click** its sector, to use it.
+3. Press **Esc**, or release the key in the center or outside the wheel, to close it without acting. **Left-click the center gear** to edit the wheel for that player.
+
+Rebind **Interaction Wheel** under **Options → Controls → Key Binds → Interaction**. Gestures are for players, not mobs. The target must be within range and in line of sight; spectators cannot send or receive gestures. The default range is **3 blocks**.
+
+<img src="docs/media/dark-wheel.jpg" width="760" alt="The dark action wheel with eight colored icons and Kiss highlighted">
+
+## Actions
+
+A new profile starts with all eight actions in this order. The picker uses the same order. Successful actions show a colored symbol and separator followed by white chat text, plus a matching action bar. **Passionate kiss** and **Declare love** also show a large title.
+
+| Action | Particles | Sound | Default cooldown |
+| --- | --- | --- | ---: |
+| Thank | Critical-hit particles | None | 10 s |
+| Purr | Critical-hit particles | Cat purr | 10 s |
+| Handshake | Critical-hit particles | Turtle shell equip | 10 s |
+| Hug | Critical-hit particles | Leather armor equip | 10 s |
+| Tight hug | Hearts around the sender; critical-hit particles around both | Leather armor equip | 10 s |
+| Kiss | Hearts | Dolphin eating | 10 s |
+| Passionate kiss | Larger burst of hearts | Dolphin eating | 10 s |
+| Declare love | Largest burst of hearts | Dolphin eating and leather armor equip | 30 s |
+
+![Interaction demo: xenox uses all eight actions on _OLINT_](docs/media/all-actions.gif)
+
+Cooldowns are separate for each sender and action. The action bar tells you how long to wait if you try again too soon.
+
+## Customize your wheel
+
+Open **Interaction → Configure** in Mod Menu, or assign **Default Interaction Wheel Settings** under Key Binds. The settings shortcut has no key assigned by default.
+
+- **Default wheel:** Sets the layout for players who don't have a custom layout.
+- **Per-player wheel:** Open the wheel while aiming at that player, then click the center gear. Your first edit makes a separate copy of the default layout. Click **Use default wheel** to remove that override.
+- **Eight editable slots:** Click a slot to assign any action or choose **Empty** to remove it. **Back** returns without changing the slot. The in-game wheel hides empty slots and spreads the remaining actions evenly around the circle in the same clockwise order.
+- **Two themes:** **Dark** is the default, with dark sectors and colored icons. Switch to **Colorful** in the default wheel settings for colored sectors. The theme applies to the action wheel and both types of settings wheel.
+
+Layouts and theme are saved locally in `config/interaction-wheel.json`. Per-player layouts use case-insensitive usernames, so the same name uses the same layout on any server you join from that Minecraft installation.
+
+![Wheel customization demo: clearing two slots leaves six evenly spaced actions](docs/media/wheel-customization.gif)
+
+## Choose what others can do to you
+
+In the default or per-player wheel editor, click the center **Incoming actions** button. This separate wheel always lists all eight gestures, even if you don't use them on your own action wheel.
+
+- **Everyone:** Click an action to switch it between **Allowed** and **Blocked**. All eight are allowed initially.
+- **One player:** In that player's editor, each click cycles **Use default → Allowed → Blocked**. An explicit choice overrides your rule for everyone. For example, you can block kisses from everyone and allow them from a specific player. The badges show inherited (`=`), explicitly allowed (`+`), or explicitly blocked (`×`). Up to 512 player exceptions can be saved.
+- Click the center gear to go back to the editor. If a gesture is blocked, the server tells only its sender and does not start a cooldown. A personal exception cannot enable a gesture that the server has disabled.
+
+![Incoming actions wheel showing which gestures everyone is allowed or blocked from using](docs/media/incoming-rules.jpg)
+
+Your rules are saved locally in `config/interaction-incoming.json` and follow usernames across servers. They sync when you join a server running Interaction and whenever you change them. The server keeps a copy in its world folder under `interaction-incoming/<player-uuid>.json` and checks the recipient's rules before playing the effects. A server without Interaction cannot enforce these rules; the settings screen shows a warning.
+
+## Multiplayer behavior
+
+| Setup | What happens when you use a gesture |
+| --- | --- |
+| **Client only** | Only you see the particles and messages and hear the sound. No gesture request is sent to the server, and the other player gets no notification. |
+| **Client + Fabric server running Interaction** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
+
+Clients running Interaction see messages in their game language when a translation is available. The chat text sent to recipients without the mod falls back to Russian.
+
+## Server configuration
+
+On first start, Interaction creates `config/interaction-server.json`. Edit the entries under `gestures`, then restart the server to apply the changes.
+
+```json
+{
+  "gestures": {
+    "hug": { "enabled": true, "cooldownSeconds": 10, "maxDistance": 3.0 },
+    "passionate_kiss": { "enabled": false },
+    "love": { "enabled": true, "cooldownSeconds": 30, "maxDistance": 3.0 }
+  }
+}
+```
+
+- **`enabled`:** Defaults to `true`. Disabled actions are removed from the live wheel on that server without changing saved layouts.
+- **`cooldownSeconds`:** Accepts 0–3,600 seconds; `0` turns off that action's cooldown.
+- **`maxDistance`:** Distance in blocks, from 0.1 to 64. Defaults to `3.0`.
+- **Action IDs:** `thank`, `purr`, `handshake`, `hug`, `tight_hug`, `kiss`, `passionate_kiss`, `love`. Omitted actions or fields use their defaults.
+
+## Languages
+
+Interaction includes 19 locale files: Arabic (Saudi Arabia), Chinese (Simplified), English (US), French, German, Japanese, Polish, Portuguese (Brazil), Romanian, Russian, Spanish (Argentina, Chile, Ecuador, Mexico, Spain, Uruguay, and Venezuela), Turkish, and Ukrainian.
+
+By **rolano**. The actions and icons are based on DDM's original `/p` interaction menu.
