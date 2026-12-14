@@ -134,4 +134,8 @@ With Java 25, run `./gradlew build` for the 26.1.2 Fabric mod or `./gradlew -p p
 
 Interaction includes 19 locale files: Arabic (Saudi Arabia), Chinese (Simplified), English (US), French, German, Japanese, Polish, Portuguese (Brazil), Romanian, Russian, Spanish (Argentina, Chile, Ecuador, Mexico, Spain, Uruguay, and Venezuela), Turkish, and Ukrainian.
 
+## License
+
+[All Rights Reserved](LICENSE). You may install and run official releases of the Fabric mod and Paper plugin.
+
 By **rolano**.

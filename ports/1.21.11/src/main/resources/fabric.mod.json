@@ -10,6 +10,7 @@
   "contact": {
     "sources": "https://github.com/AdminDDM/Interaction"
   },
+  "license": "All Rights Reserved",
   "icon": "assets/interaction/icon.png",
   "environment": "*",
   "entrypoints": {

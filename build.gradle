@@ -27,5 +27,6 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
+    from 'LICENSE'
     archiveBaseName = 'interaction-mc26.1.2-fabric'
 }

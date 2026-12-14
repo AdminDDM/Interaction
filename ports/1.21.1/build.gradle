@@ -32,7 +32,8 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
-    from 'LICENSE' from('LICENSE') }
+    from 'LICENSE'
+}
 
 tasks.named('remapJar') {
     archiveFileName = 'interaction-mc1.21.1-fabric-1.0.2.jar'
