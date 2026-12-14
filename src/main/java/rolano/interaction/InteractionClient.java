@@ -44,7 +44,7 @@ public final class InteractionClient implements ClientModInitializer {
         options = new WheelOptions(FabricLoader.getInstance().getConfigDir().resolve("interaction-wheel.json"));
         incomingFile = FabricLoader.getInstance().getConfigDir().resolve("interaction-incoming.json");
         incoming = IncomingRules.load(incomingFile);
-        ClientPlayNetworking.registerGlobalReceiver(IncomingRules.Ready.TYPE, (ignored, context) -> {});
+        ClientPlayNetworking.registerGlobalReceiver(IncomingRules.Ready.TYPE, (ignored, context) -> syncIncoming());
         ClientPlayConnectionEvents.JOIN.register((listener, sender, client) -> syncIncoming());
         ClientPlayConnectionEvents.INIT.register((listener, client) -> serverRules = null);
         ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {

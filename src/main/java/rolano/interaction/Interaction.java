@@ -1,7 +1,5 @@
 package rolano.interaction;
 
-import java.io.IOException;
-import java.nio.file.Path;
 import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.Set;
@@ -26,9 +24,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.level.storage.LevelResource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 public final class Interaction implements ModInitializer {
     record Request(UUID target, int gesture) implements CustomPacketPayload {
@@ -40,12 +35,8 @@ public final class Interaction implements ModInitializer {
         @Override public Type<Request> type() { return TYPE; }
     }
 
-    private static final Logger LOG = LoggerFactory.getLogger("Interaction");
     private final Map<UUID, IncomingRules> incoming = new HashMap<>();
-    private final Set<UUID> dirty = new HashSet<>();
     private final Set<UUID> pending = new HashSet<>();
-    private final Set<UUID> saveErrors = new HashSet<>();
-    private Path incomingStore;
 
     private GestureRules rules = new GestureRules();
     private final Map<UUID, EnumMap<Gesture, Long>> cooldowns = new HashMap<>();
@@ -57,18 +48,15 @@ public final class Interaction implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(IncomingRules.Ready.TYPE, IncomingRules.Ready.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
             rules = GestureRules.load(FabricLoader.getInstance().getConfigDir().resolve("interaction-server.json"));
-            incomingStore = server.getWorldPath(LevelResource.ROOT).resolve("interaction-incoming");
         });
         ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> {
-            if (ServerPlayNetworking.canSend(listener.player, IncomingRules.Ready.TYPE)) pending.add(listener.player.getUUID());
+            if (ServerPlayNetworking.canSend(listener.player, IncomingRules.Ready.TYPE)) {
+                pending.add(listener.player.getUUID());
+                sender.sendPacket(new IncomingRules.Ready());
+            }
             if (ServerPlayNetworking.canSend(listener.player, GestureRules.Sync.TYPE)) sender.sendPacket(rules.sync());
         });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 20 == 0) dirty.removeIf(owner -> {
-                if (!flush(owner)) return false;
-                if (server.getPlayerList().getPlayer(owner) == null) incoming.remove(owner);
-                return true;
-            });
             if (server.getTickCount() % 100 != 0) return;
             long now = System.nanoTime();
             cooldowns.values().removeIf(actions -> {
@@ -79,46 +67,21 @@ public final class Interaction implements ModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
             UUID owner = listener.player.getUUID();
             pending.remove(owner);
-            if (!dirty.contains(owner) || flush(owner)) {
-                dirty.remove(owner);
-                incoming.remove(owner);
-            }
+            incoming.remove(owner);
         });
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> dirty.removeIf(this::flush));
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             cooldowns.clear();
             pending.clear();
-            dirty.clear();
-            saveErrors.clear();
             incoming.clear();
         });
         ServerPlayNetworking.registerGlobalReceiver(IncomingRules.Sync.TYPE, (sync, context) -> {
-            ServerPlayer recipient = context.player();
-            UUID owner = recipient.getUUID();
-            if (!sync.rules().equals(profile(owner))) {
-                incoming.put(owner, sync.rules());
-                dirty.add(owner);
-            }
+            UUID owner = context.player().getUUID();
+            IncomingRules received = sync.rules();
+            if (received.equals(IncomingRules.OPEN)) incoming.remove(owner);
+            else incoming.put(owner, received);
             pending.remove(owner);
         });
         ServerPlayNetworking.registerGlobalReceiver(Request.TYPE, (request, context) -> perform(context.player(), request));
-    }
-
-    private Path profileFile(UUID owner) { return incomingStore.resolve(owner + ".json"); }
-
-    private IncomingRules profile(UUID owner) {
-        return incoming.computeIfAbsent(owner, id -> IncomingRules.load(profileFile(id)));
-    }
-
-    private boolean flush(UUID owner) {
-        try {
-            profile(owner).save(profileFile(owner));
-            saveErrors.remove(owner);
-            return true;
-        } catch (IOException e) {
-            if (saveErrors.add(owner)) LOG.warn("Could not save interaction permissions for {}", owner, e);
-            return false;
-        }
     }
 
     private void perform(ServerPlayer from, Request request) {
@@ -136,7 +99,7 @@ public final class Interaction implements ModInitializer {
             return;
         }
 
-        if (pending.contains(to.getUUID()) || profile(to.getUUID()).blocks(from.getGameProfile().name(), gesture)) {
+        if (pending.contains(to.getUUID()) || incoming.getOrDefault(to.getUUID(), IncomingRules.OPEN).blocks(from.getGameProfile().name(), gesture)) {
             from.sendSystemMessage(Messages.text(locale, "interaction.incoming.denied").withStyle(ChatFormatting.RED));
             return;
         }

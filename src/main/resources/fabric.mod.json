@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "interaction",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "name": "Interaction",
   "description": "A radial menu for social gestures between players.",
   "authors": [

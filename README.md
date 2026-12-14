@@ -6,10 +6,13 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 ## Installation
 
-**Interaction 1.0.1** is for **Minecraft Java Edition 26.1.2**. It requires **Java 25 or later**, [Fabric Loader](https://fabricmc.net/use/installer/) **0.19.3 or later**, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+**Interaction 1.0.2** is for **Minecraft Java Edition 26.1.2**. It requires **Java 25 or later**, [Fabric Loader](https://fabricmc.net/use/installer/) **0.19.3 or later**, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
 
 - **Client:** Put the Interaction JAR and Fabric API in your client's `mods` folder. This is all you need for the wheel and local effects.
-- **Server (optional):** Put the same Interaction JAR and Fabric API in the Fabric server's `mods` folder for shared effects and incoming-action rules. Players without the mod can receive gestures, but only players with it can open the wheel and start a gesture or edit their own rules. There is no separate Paper or Spigot plugin for this release.
+- **Fabric server (optional):** Put the same Interaction JAR and Fabric API in the server's `mods` folder.
+- **Paper server (optional):** Put the separate Interaction Paper plugin JAR in the server's `plugins` folder. The plugin is for **Paper 26.1.2** and does not require Fabric or Fabric API. Players who start gestures or set personal rules on Paper need Interaction 1.0.2 or later on their Fabric client.
+
+On both server types, players without the client mod can receive gestures. Only players with the mod can open the wheel, initiate gestures, or set personal rules.
 
 ## Using the wheel
 
@@ -63,20 +66,22 @@ In the default or per-player wheel editor, click the center **Incoming actions**
 
 ![Incoming actions wheel showing which gestures everyone is allowed or blocked from using](docs/media/incoming-rules.jpg)
 
-Your rules are saved locally in `config/interaction-incoming.json` and follow usernames across servers. They sync when you join a server running Interaction and whenever you change them. The server keeps a copy in its world folder under `interaction-incoming/<player-uuid>.json` and checks the recipient's rules before playing the effects. A server without Interaction cannot enforce these rules; the settings screen shows a warning.
+Your rules are saved locally in `config/interaction-incoming.json` and follow usernames across servers. Your client sends its rules when you join a compatible server and whenever you change them. The server keeps them in memory only while you're connected and checks them before playing the effects. If you connect without the client mod, your previously set rules don't apply. Server-side rule files from older versions are not read or modified. A server without Interaction cannot enforce these rules; the settings screen shows a warning.
 
 ## Multiplayer behavior
 
 | Setup | What happens when you use a gesture |
 | --- | --- |
 | **Client only** | Only you see the particles and messages and hear the sound. No gesture request is sent to the server, and the other player gets no notification. |
-| **Client + Fabric server running Interaction** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
+| **Client + Fabric mod or Paper plugin on the server** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
 
 Interaction uses each player's Minecraft language, including for chat messages sent to players without the mod. If a translation isn't available for a language or an individual message, Interaction uses English.
 
 ## Server configuration
 
-On first start, Interaction creates `config/interaction-server.json`. Edit the entries under `gestures`, then restart the server to apply the changes.
+Both server implementations use the same action IDs, options, and defaults. Edit the entries under `gestures` and restart the server to apply the changes.
+
+### Fabric: `config/interaction-server.json`
 
 ```json
 {
@@ -88,10 +93,30 @@ On first start, Interaction creates `config/interaction-server.json`. Edit the e
 }
 ```
 
+### Paper: `plugins/Interaction/config.yml`
+
+```yaml
+gestures:
+  hug:
+    enabled: true
+    cooldownSeconds: 10
+    maxDistance: 3.0
+  passionate_kiss:
+    enabled: false
+  love:
+    enabled: true
+    cooldownSeconds: 30
+    maxDistance: 3.0
+```
+
 - **`enabled`:** Defaults to `true`. Disabled actions are removed from the live wheel on that server without changing saved layouts.
-- **`cooldownSeconds`:** Accepts 0–3,600 seconds; `0` turns off that action's cooldown.
+- **`cooldownSeconds`:** Accepts 0–3,600 seconds; `0` turns off that action's cooldown. Paper still limits incoming action attempts to one every 100 ms per sender.
 - **`maxDistance`:** Distance in blocks, from 0.1 to 64. Defaults to `3.0`.
 - **Action IDs:** `thank`, `purr`, `handshake`, `hug`, `tight_hug`, `kiss`, `passionate_kiss`, `love`. Omitted actions or fields use their defaults.
+
+## Build from source
+
+Use Java 25. Run `./gradlew build` for Fabric or `./gradlew -p paper build` for Paper.
 
 ## Languages
 
