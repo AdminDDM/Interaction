@@ -1,8 +1,8 @@
+<img align="right" src="src/main/resources/assets/interaction/icon.png" width="104" alt="Interaction mod icon">
+
 # Interaction
 
 Interaction adds a radial menu for social gestures in Minecraft. Look at another player to thank them, shake hands, hug them, and more. Each gesture uses Minecraft's own particles, sounds, and messages rather than character animations.
-
-<img src="src/main/resources/assets/interaction/icon.png" width="104" alt="Interaction mod icon">
 
 ## Installation
 
