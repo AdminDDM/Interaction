@@ -1,4 +1,4 @@
-<img align="right" src="src/main/resources/assets/interaction/icon.png" width="104" alt="Interaction mod icon">
+<img align="right" src="src/main/resources/assets/interaction/icon.png" width="64" alt="Interaction mod icon">
 
 # Interaction
 
