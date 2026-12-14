@@ -1,0 +1,12 @@
+cbdae477a5fd948acef20f273f6b53a28f5f4c7f781c084cb9dbe774360d9376  26.2/Fabric/interaction-mc26.2-fabric-1.0.2.jar
+c68e7b03ee1436996d153bc89b1a58aa15df43f58b7dcec49f5753b1318f14b7  26.2/Paper/interaction-paper-mc26.2-1.0.2.jar
+d0053ef6f357a92d3c5f49b46c9bbcf2d3ff36dbc11752c32da73b9653f55e41  26.3/Fabric/interaction-mc26.3-fabric-1.0.2.jar
+c3cb65f5532733aba7b8dbeca7fa9d5faca5035c57525602b54d9031816c3894  26.3/Paper/interaction-paper-mc26.3-1.0.2.jar
+fa7d31230111abc720c3cdcdf2e983ccdad945d98858e41f7c4a8e4375922314  26.4/Fabric/interaction-mc26.4-fabric-1.0.2.jar
+64605c832e2f194019bec9b9ca06210cebfb268e7c9e9dc8bacf82e4c0af17a1  26.4/Paper/interaction-paper-mc26.4-1.0.2.jar
+e3a15e87dc1fa81f7c3f8865fed5a1804baf714e714b4d7bcc8f3d295a36f486  1.21.11/Fabric/interaction-mc1.21.11-fabric-1.0.2.jar
+b59c17a0d4e0c55125537733dce18ee5ccdeb157e14e46082830fe13e28d41d0  1.21.11/Paper/interaction-paper-mc1.21.11-1.0.2.jar
+c6bba36f9ca86acb59fb9197bf805ee8152ba1e2f9a9c10cf038b94844ce5e65  1.21.1/Fabric/interaction-mc1.21.1-fabric-1.0.2.jar
+3325ae097b728ac1b556be6daf8fcbbdd88575ed6af14439012550ae46db0676  1.21.1/Paper/interaction-paper-mc1.21.1-1.0.2.jar
+d2e711b1f45f85aa237843b4a4aaedbe685dbd6841afe601aa6ac7e62071ea00  1.20.1/Fabric/interaction-mc1.20.1-fabric-1.0.2.jar
+9a9bdef56681a7d81c35b9d5deee549c698aa53e5ce447fc2318fee758c14958  1.20.1/Paper/interaction-paper-mc1.20.1-1.0.2.jar

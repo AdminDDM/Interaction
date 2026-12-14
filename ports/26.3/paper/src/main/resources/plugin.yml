@@ -1,0 +1,7 @@
+name: Interaction
+version: '1.0.2'
+main: rolano.interaction.paper.InteractionPaper
+api-version: '26.3'
+author: rolano
+description: Server-side support for the Interaction mod.
+website: https://github.com/AdminDDM/Interaction

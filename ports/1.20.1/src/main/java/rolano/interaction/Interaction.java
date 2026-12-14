@@ -1,0 +1,201 @@
+package rolano.interaction;
+
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.PacketSender;
+import net.fabricmc.fabric.api.networking.v1.S2CPlayChannelEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+
+public final class Interaction implements ModInitializer {
+    static final ResourceLocation REQUEST = new ResourceLocation("interaction", "gesture_v1");
+    static final ResourceLocation RULES = new ResourceLocation("interaction", "server_rules_v1");
+    static final ResourceLocation SYNC = new ResourceLocation("interaction", "incoming_rules_v1");
+    static final ResourceLocation READY = new ResourceLocation("interaction", "incoming_ready_v1");
+
+    record Request(UUID target, int gesture) {
+        void write(FriendlyByteBuf buffer) {
+            buffer.writeUUID(target);
+            buffer.writeByte(gesture);
+        }
+    }
+
+    public interface LocalizedPlayer {
+        String interaction$locale();
+    }
+
+    private static String locale(ServerPlayer player) {
+        return ((LocalizedPlayer) player.connection).interaction$locale();
+    }
+
+    static long ceilSeconds(long nanos) {
+        return (nanos + 999_999_999L) / 1_000_000_000L;
+    }
+
+    private final Map<UUID, IncomingRules> incoming = new HashMap<>();
+    private final Set<UUID> pending = new HashSet<>();
+    private final Set<UUID> readySent = new HashSet<>();
+    private final Set<UUID> rulesSent = new HashSet<>();
+
+    private GestureRules rules = new GestureRules();
+    private final Map<UUID, EnumMap<Gesture, Long>> cooldowns = new HashMap<>();
+
+    @Override public void onInitialize() {
+
+
+
+
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            rules = GestureRules.load(FabricLoader.getInstance().getConfigDir().resolve("interaction-server.json"));
+        });
+        ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> advertise(listener.player, sender));
+        S2CPlayChannelEvents.REGISTER.register((listener, sender, server, channels) -> {
+            if (channels.contains(READY) || channels.contains(RULES)) {
+                server.execute(() -> {
+                    ServerPlayer player = listener.player;
+                    if (server.getPlayerList().getPlayer(player.getUUID()) == player) advertise(player, sender);
+                });
+            }
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 100 != 0) return;
+            long now = System.nanoTime();
+            cooldowns.values().removeIf(actions -> {
+                actions.entrySet().removeIf(entry -> remaining(now, entry.getValue(), rules.get(entry.getKey())) == 0);
+                return actions.isEmpty();
+            });
+        });
+        ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
+            UUID owner = listener.player.getUUID();
+            pending.remove(owner);
+            readySent.remove(owner);
+            rulesSent.remove(owner);
+            incoming.remove(owner);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            cooldowns.clear();
+            pending.clear();
+            readySent.clear();
+            rulesSent.clear();
+            incoming.clear();
+        });
+        ServerPlayNetworking.registerGlobalReceiver(SYNC, (server, player, handler, buffer, sender) -> {
+            IncomingRules received;
+            try {
+                received = IncomingRules.Sync.read(buffer).rules();
+            } catch (RuntimeException invalid) {
+                return;
+            }
+            server.execute(() -> {
+                UUID owner = player.getUUID();
+                if (server.getPlayerList().getPlayer(owner) != player) return;
+                if (received.equals(IncomingRules.OPEN)) incoming.remove(owner);
+                else incoming.put(owner, received);
+                pending.remove(owner);
+            });
+        });
+        ServerPlayNetworking.registerGlobalReceiver(REQUEST, (server, player, handler, buffer, sender) -> {
+            if (buffer.readableBytes() != 17) return;
+            Request request = new Request(buffer.readUUID(), buffer.readUnsignedByte());
+            server.execute(() -> {
+                if (server.getPlayerList().getPlayer(player.getUUID()) == player) perform(player, request);
+            });
+        });
+    }
+
+    private void advertise(ServerPlayer player, PacketSender sender) {
+        UUID owner = player.getUUID();
+        if (ServerPlayNetworking.canSend(player, READY) && readySent.add(owner)) {
+            pending.add(owner);
+            sender.sendPacket(READY, PacketByteBufs.empty());
+        }
+        if (ServerPlayNetworking.canSend(player, RULES) && rulesSent.add(owner)) {
+            FriendlyByteBuf buffer = PacketByteBufs.create();
+            rules.sync().write(buffer);
+            sender.sendPacket(RULES, buffer);
+        }
+    }
+
+    private void perform(ServerPlayer from, Request request) {
+        var gestures = Gesture.values();
+        if (request.gesture >= gestures.length || from.isSpectator() || !from.isAlive()) return;
+        Gesture gesture = gestures[request.gesture];
+        GestureRules.Rule rule = rules.get(gesture);
+        if (!rule.enabled()) return;
+        String locale = locale(from);
+        ServerLevel level = from.serverLevel();
+        ServerPlayer to = level.getServer().getPlayerList().getPlayer(request.target);
+        if (to == null || to == from || !to.isAlive() || to.isSpectator() || to.level() != level
+                || !Gesture.inRange(from.distanceToSqr(to), rule.maxDistance()) || !from.hasLineOfSight(to)) {
+            from.sendSystemMessage(Component.literal("⚠ | ").append(Messages.text(locale, "interaction.unavailable")).withStyle(ChatFormatting.RED));
+            return;
+        }
+
+        if (pending.contains(to.getUUID()) || incoming.getOrDefault(to.getUUID(), IncomingRules.OPEN).blocks(from.getGameProfile().getName(), gesture)) {
+            from.sendSystemMessage(Messages.text(locale, "interaction.incoming.denied").withStyle(ChatFormatting.RED));
+            return;
+        }
+
+        long now = System.nanoTime();
+        EnumMap<Gesture, Long> previous = cooldowns.computeIfAbsent(from.getUUID(), key -> new EnumMap<>(Gesture.class));
+        Long last = previous.get(gesture);
+        if (last != null && remaining(now, last, rule) > 0) {
+            long seconds = ceilSeconds(remaining(now, last, rule));
+            from.displayClientMessage(Messages.text(locale, "interaction.cooldown", seconds).withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        previous.put(gesture, now);
+
+        GestureEffects.particles(gesture, from, to, (type, origin, offset, count, spreadXz, spreadY) ->
+                level.sendParticles(type, origin.getX(), origin.getY() + offset, origin.getZ(), count,
+                        spreadXz, spreadY, spreadXz, 0));
+
+        from.sendSystemMessage(GestureEffects.outgoing(gesture, to.getDisplayName(), locale));
+        to.sendSystemMessage(GestureEffects.incoming(gesture, from.getDisplayName(), locale(to)));
+        Component overlay = GestureEffects.overlay(gesture);
+        from.displayClientMessage(overlay, true);
+        to.displayClientMessage(overlay, true);
+        Component title = GestureEffects.title(gesture);
+        if (title != null) {
+            from.connection.send(new ClientboundSetTitleTextPacket(title));
+            to.connection.send(new ClientboundSetTitleTextPacket(title));
+        }
+
+        GestureEffects.sounds(gesture, (sound, source) -> {
+            var packet = new ClientboundSoundPacket(sound, source, from.getX(), from.getY(), from.getZ(),
+                    1, 1, from.getRandom().nextLong());
+            if (gesture == Gesture.PURR) {
+                from.connection.send(packet);
+                to.connection.send(packet);
+            } else {
+                double range = gesture.soundReach;
+                for (ServerPlayer listener : level.players()) {
+                    if (listener.distanceToSqr(from) <= range * range) listener.connection.send(packet);
+                }
+            }
+        });
+    }
+
+    static long remaining(long now, long last, GestureRules.Rule rule) {
+        return Math.max(0, rule.cooldownNanos() - (now - last));
+    }
+
+}

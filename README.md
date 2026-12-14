@@ -6,11 +6,23 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 ## Installation
 
-**Interaction 1.0.2** is for **Minecraft Java Edition 26.1.2**. It requires **Java 25 or later**, [Fabric Loader](https://fabricmc.net/use/installer/) **0.19.3 or later**, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+**Interaction 1.0.2** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+
+| Minecraft | Java | Tested Fabric Loader | Tested Fabric API | Tested Paper build | Sources |
+| --- | --- | --- | --- | --- | --- |
+| 26.4 | 25 | 0.20.1 | 0.169.3+26.4 | 67 (alpha) | [Port](ports/26.4/) |
+| 26.3 | 25 | 0.20.1 | 0.169.0+26.3 | 277 | [Port](ports/26.3/) |
+| 26.2 | 25 | 0.20.1 | 0.161.1+26.2 | 135 | [Port](ports/26.2/) |
+| 26.1.2 | 25 | 0.19.3 | 0.155.2+26.1.2 | 74 | [Fabric](src/), [Paper](paper/) |
+| 1.21.11 | 21 | 0.19.3 | 0.141.7+1.21.11 | 133 | [Port](ports/1.21.11/) |
+| 1.21.1 | 21 | 0.19.3 | 0.116.12+1.21.1 | 133 | [Port](ports/1.21.1/) |
+| 1.20.1 | 17+ (tested on 21) | 0.19.3 | 0.92.13+1.20.1 | 196 | [Port](ports/1.20.1/) |
+
+The Paper 26.4 plugin was tested on build 67 alpha. Try it on a test server before deploying it to production. See [port verification and build instructions](ports/README.md).
 
 - **Client:** Put the Interaction JAR and Fabric API in your client's `mods` folder. This is all you need for the wheel and local effects.
 - **Fabric server (optional):** Put the same Interaction JAR and Fabric API in the server's `mods` folder.
-- **Paper server (optional):** Put the separate Interaction Paper plugin JAR in the server's `plugins` folder. The plugin is for **Paper 26.1.2** and does not require Fabric or Fabric API. Players who start gestures or set personal rules on Paper need Interaction 1.0.2 or later on their Fabric client.
+- **Paper server (optional):** Put the separate Interaction Paper plugin JAR for your Minecraft version in the server's `plugins` folder. It does not require Fabric or Fabric API. Players who start gestures or set personal rules on Paper need the matching Interaction Fabric client mod.
 
 On both server types, players without the client mod can receive gestures. Only players with the mod can open the wheel, initiate gestures, or set personal rules.
 
@@ -116,7 +128,7 @@ gestures:
 
 ## Build from source
 
-Use Java 25. Run `./gradlew build` for Fabric or `./gradlew -p paper build` for Paper.
+With Java 25, run `./gradlew build` for the 26.1.2 Fabric mod or `./gradlew -p paper build` for the 26.1.2 Paper plugin. For another version, see the [port build commands](ports/README.md).
 
 ## Languages
 
