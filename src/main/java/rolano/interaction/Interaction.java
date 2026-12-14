@@ -127,18 +127,17 @@ public final class Interaction implements ModInitializer {
         Gesture gesture = gestures[request.gesture];
         GestureRules.Rule rule = rules.get(gesture);
         if (!rule.enabled()) return;
+        String locale = from.clientInformation().language();
         ServerLevel level = from.level();
         ServerPlayer to = from.level().getServer().getPlayerList().getPlayer(request.target);
         if (to == null || to == from || !to.isAlive() || to.isSpectator() || to.level() != level
                 || !Gesture.inRange(from.distanceToSqr(to), rule.maxDistance()) || !from.hasLineOfSight(to)) {
-            from.sendSystemMessage(Component.literal("⚠ | ").append(Component.translatableWithFallback("interaction.unavailable",
-                    "Игрок слишком далеко или недоступен.")).withStyle(ChatFormatting.RED));
+            from.sendSystemMessage(Component.literal("⚠ | ").append(Messages.text(locale, "interaction.unavailable")).withStyle(ChatFormatting.RED));
             return;
         }
 
         if (pending.contains(to.getUUID()) || profile(to.getUUID()).blocks(from.getGameProfile().name(), gesture)) {
-            from.sendSystemMessage(Component.translatableWithFallback("interaction.incoming.denied",
-                    "You are not allowed to perform this action.").withStyle(ChatFormatting.RED));
+            from.sendSystemMessage(Messages.text(locale, "interaction.incoming.denied").withStyle(ChatFormatting.RED));
             return;
         }
 
@@ -147,7 +146,7 @@ public final class Interaction implements ModInitializer {
         Long last = previous.get(gesture);
         if (last != null && remaining(now, last, rule) > 0) {
             long seconds = Math.ceilDiv(remaining(now, last, rule), 1_000_000_000L);
-            from.sendOverlayMessage(Component.translatableWithFallback("interaction.cooldown", "Wait %s s.", seconds)
+            from.sendOverlayMessage(Messages.text(locale, "interaction.cooldown", seconds)
                     .withStyle(ChatFormatting.RED));
             return;
         }
@@ -157,8 +156,8 @@ public final class Interaction implements ModInitializer {
                 level.sendParticles(type, origin.getX(), origin.getY() + offset, origin.getZ(), count,
                         spreadXz, spreadY, spreadXz, 0));
 
-        from.sendSystemMessage(GestureEffects.outgoing(gesture, to.getDisplayName()));
-        to.sendSystemMessage(GestureEffects.incoming(gesture, from.getDisplayName()));
+        from.sendSystemMessage(GestureEffects.outgoing(gesture, to.getDisplayName(), locale));
+        to.sendSystemMessage(GestureEffects.incoming(gesture, from.getDisplayName(), to.clientInformation().language()));
         Component overlay = GestureEffects.overlay(gesture);
         from.sendOverlayMessage(overlay);
         to.sendOverlayMessage(overlay);

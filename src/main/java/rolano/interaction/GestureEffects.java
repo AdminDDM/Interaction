@@ -51,32 +51,14 @@ final class GestureEffects {
         }
     }
 
-    static Component outgoing(Gesture gesture, Component name) {
-        String fallback = switch (gesture) {
-            case THANK -> "Вы отблагодарили игрока %s";
-            case PURR -> "Вы помурлыкали игроку %s";
-            case HANDSHAKE -> "Вы пожали руку игроку %s";
-            case HUG -> "Вы обняли игрока %s";
-            case TIGHT_HUG -> "Вы очень крепко обняли игрока %s";
-            case KISS -> "Вы поцеловали игрока %s";
-            case PASSIONATE_KISS -> "Вы страстно поцеловали игрока %s";
-            case LOVE -> "Вы сообщили игроку %s о своей любви";
-        };
-        return line(gesture, "outgoing", fallback, name);
+    static Component outgoing(Gesture gesture, Component name, String locale) {
+        return line(gesture, "outgoing", name, locale);
     }
-    static Component incoming(Gesture gesture, Component name) {
-        String fallback = switch (gesture) {
-            case THANK -> "Вас отблагодарил игрок %s";
-            case PURR -> "Вам помурлыкал игрок %s";
-            case HANDSHAKE -> "Вам пожал руку игрок %s";
-            case HUG -> "Вас обнял игрок %s";
-            case TIGHT_HUG -> "Вас очень крепко обнял игрок %s";
-            case KISS -> "Вас поцеловал игрок %s";
-            case PASSIONATE_KISS -> "Вас страстно поцеловал игрок %s";
-            case LOVE -> "Игрок %s любит вас";
-        };
-        return line(gesture, "incoming", fallback, name);
+
+    static Component incoming(Gesture gesture, Component name, String locale) {
+        return line(gesture, "incoming", name, locale);
     }
+
     private static ChatFormatting color(Gesture gesture) {
         return switch (gesture) {
             case KISS, TIGHT_HUG, PASSIONATE_KISS -> ChatFormatting.RED;
@@ -102,10 +84,10 @@ final class GestureEffects {
         return Component.literal(String.join(" ", java.util.Collections.nCopies(count, gesture.symbol))).withStyle(color(gesture));
     }
 
-    private static Component line(Gesture gesture, String direction, String fallback, Component name) {
+    private static Component line(Gesture gesture, String direction, Component name, String locale) {
         return Component.empty()
                 .append(Component.literal(gesture.symbol + " | ").withStyle(color(gesture)))
-                .append(Component.translatableWithFallback("interaction.chat." + direction + "." + gesture.id, fallback,
+                .append(Messages.text(locale, "interaction.chat." + direction + "." + gesture.id,
                         Component.literal(name.getString())).withStyle(ChatFormatting.WHITE));
     }
 }

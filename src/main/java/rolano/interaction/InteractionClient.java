@@ -153,7 +153,7 @@ public final class InteractionClient implements ClientModInitializer {
         GestureEffects.sounds(gesture, (sound, source) -> listener.handleSoundEvent(
                 new ClientboundSoundPacket(sound, source, from.getX(), from.getY(), from.getZ(),
                         1, 1, from.getRandom().nextLong())));
-        client.getChatListener().handleSystemMessage(GestureEffects.outgoing(gesture, target.getDisplayName()), false);
+        client.getChatListener().handleSystemMessage(GestureEffects.outgoing(gesture, target.getDisplayName(), client.options.languageCode), false);
         client.gui.setOverlayMessage(GestureEffects.overlay(gesture), false);
         Component title = GestureEffects.title(gesture);
         if (title != null) client.gui.setTitle(title);

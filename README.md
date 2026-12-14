@@ -6,7 +6,7 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 ## Installation
 
-**Interaction 1.0.0** is for **Minecraft Java Edition 26.1.2**. It requires **Java 25 or later**, [Fabric Loader](https://fabricmc.net/use/installer/) **0.19.3 or later**, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+**Interaction 1.0.1** is for **Minecraft Java Edition 26.1.2**. It requires **Java 25 or later**, [Fabric Loader](https://fabricmc.net/use/installer/) **0.19.3 or later**, and [Fabric API](https://modrinth.com/mod/fabric-api) for 26.1.2. [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
 
 - **Client:** Put the Interaction JAR and Fabric API in your client's `mods` folder. This is all you need for the wheel and local effects.
 - **Server (optional):** Put the same Interaction JAR and Fabric API in the Fabric server's `mods` folder for shared effects and incoming-action rules. Players without the mod can receive gestures, but only players with it can open the wheel and start a gesture or edit their own rules. There is no separate Paper or Spigot plugin for this release.
@@ -72,7 +72,7 @@ Your rules are saved locally in `config/interaction-incoming.json` and follow us
 | **Client only** | Only you see the particles and messages and hear the sound. No gesture request is sent to the server, and the other player gets no notification. |
 | **Client + Fabric server running Interaction** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
 
-Clients running Interaction see messages in their game language when a translation is available. The chat text sent to recipients without the mod falls back to Russian.
+Interaction uses each player's Minecraft language, including for chat messages sent to players without the mod. If a translation isn't available for a language or an individual message, Interaction uses English.
 
 ## Server configuration
 
