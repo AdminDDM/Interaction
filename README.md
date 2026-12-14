@@ -97,4 +97,4 @@ On first start, Interaction creates `config/interaction-server.json`. Edit the e
 
 Interaction includes 19 locale files: Arabic (Saudi Arabia), Chinese (Simplified), English (US), French, German, Japanese, Polish, Portuguese (Brazil), Romanian, Russian, Spanish (Argentina, Chile, Ecuador, Mexico, Spain, Uruguay, and Venezuela), Turkish, and Ukrainian.
 
-By **rolano**. The actions and icons are based on DDM's original `/p` interaction menu.
+By **rolano**.
