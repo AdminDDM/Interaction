@@ -204,12 +204,12 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
         Action action = null;
         switch (command.getName()) {
             case "hug" -> action = Action.HUG;
-            case "hugmore" -> action = Action.TIGHT_HUG;
+            case "huuug" -> action = Action.TIGHT_HUG;
             case "kiss" -> action = Action.KISS;
             case "handshake" -> action = Action.HANDSHAKE;
-            case "murmur" -> action = Action.PURR;
+            case "purr" -> action = Action.PURR;
             case "kiiiss" -> action = Action.PASSIONATE_KISS;
-            case "looove" -> action = Action.LOVE;
+            case "love" -> action = Action.LOVE;
             case "thank" -> action = Action.THANK;
             default -> {
                 if (args.length != 2) return false;

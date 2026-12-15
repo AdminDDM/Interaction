@@ -1,5 +1,5 @@
 name: Interaction
-version: '1.1.0'
+version: '1.1.1'
 main: rolano.interaction.paper.InteractionPaper
 api-version: '26.3'
 author: rolano
@@ -13,7 +13,7 @@ commands:
   hug:
     description: Perform the hug gesture.
     usage: /<command> <player>
-  hugmore:
+  huuug:
     description: Perform the tight hug gesture.
     usage: /<command> <player>
   kiss:
@@ -22,13 +22,13 @@ commands:
   handshake:
     description: Perform the handshake gesture.
     usage: /<command> <player>
-  murmur:
+  purr:
     description: Perform the purr gesture.
     usage: /<command> <player>
   kiiiss:
     description: Perform the passionate kiss gesture.
     usage: /<command> <player>
-  looove:
+  love:
     description: Perform the love gesture.
     usage: /<command> <player>
   thank:

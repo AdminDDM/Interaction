@@ -71,12 +71,12 @@ public final class Interaction implements ModInitializer {
                 root.then(gestureCommand(Commands.literal(gesture.id), gesture));
                 String alias = switch (gesture) {
                     case HUG -> "hug";
-                    case TIGHT_HUG -> "hugmore";
+                    case TIGHT_HUG -> "huuug";
                     case KISS -> "kiss";
                     case HANDSHAKE -> "handshake";
-                    case PURR -> "murmur";
+                    case PURR -> "purr";
                     case PASSIONATE_KISS -> "kiiiss";
-                    case LOVE -> "looove";
+                    case LOVE -> "love";
                     case THANK -> "thank";
                 };
                 if (dispatcher.getRoot().getChild(alias) == null)

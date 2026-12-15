@@ -6,7 +6,7 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 ## Installation
 
-**Interaction 1.1.0** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+**Interaction 1.1.1** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
 
 | Minecraft | Java | Tested Fabric Loader | Tested Fabric API | Tested Paper build | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -33,13 +33,15 @@ Starting in **1.1.0**, any player can use `/interaction <action> <player>` on a 
 | Action | Action ID | Shortcut |
 | --- | --- | --- |
 | Thank | `thank` | `/thank <player>` |
-| Purr | `purr` | `/murmur <player>` |
+| Purr | `purr` | `/purr <player>` |
 | Handshake | `handshake` | `/handshake <player>` |
 | Hug | `hug` | `/hug <player>` |
-| Tight hug | `tight_hug` | `/hugmore <player>` |
+| Tight hug | `tight_hug` | `/huuug <player>` |
 | Kiss | `kiss` | `/kiss <player>` |
 | Passionate kiss | `passionate_kiss` | `/kiiiss <player>` |
-| Declare love | `love` | `/looove <player>` |
+| Declare love | `love` | `/love <player>` |
+
+In **1.1.1**, `/purr`, `/huuug`, and `/love` replace the previous shortcuts. The action IDs for `/interaction` are unchanged.
 
 If another mod or plugin owns a shortcut, use the full command, for example `/interaction tight_hug Alex`. Paper also provides the namespaced form `/interaction:interaction tight_hug Alex`.
 
