@@ -6,7 +6,7 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 ## Installation
 
-**Interaction 1.0.2** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+**Interaction 1.1.0** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
 
 | Minecraft | Java | Tested Fabric Loader | Tested Fabric API | Tested Paper build | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -22,9 +22,26 @@ The Paper 26.4 plugin was tested on build 67 alpha. Try it on a test server befo
 
 - **Client:** Put the Interaction JAR and Fabric API in your client's `mods` folder. This is all you need for the wheel and local effects.
 - **Fabric server (optional):** Put the same Interaction JAR and Fabric API in the server's `mods` folder.
-- **Paper server (optional):** Put the separate Interaction Paper plugin JAR for your Minecraft version in the server's `plugins` folder. It does not require Fabric or Fabric API. Players who start gestures or set personal rules on Paper need the matching Interaction Fabric client mod.
+- **Paper server (optional):** Put the separate Interaction Paper plugin JAR for your Minecraft version in the server's `plugins` folder. It does not require Fabric or Fabric API. The client mod is optional for server commands.
 
-On both server types, players without the client mod can receive gestures. Only players with the mod can open the wheel, initiate gestures, or set personal rules.
+On both server types, players without the client mod can send gestures with commands and receive their effects. The client mod is required for the wheel and personal rules.
+
+## Server commands
+
+Starting in **1.1.0**, any player can use `/interaction <action> <player>` on a server with Interaction for Fabric or Paper. Use the player's Minecraft username, not a display nickname or selector. No client mod is needed. The wheel and commands share the same cooldown, server settings, distance and line-of-sight checks, and the recipient's synced rules.
+
+| Action | Action ID | Shortcut |
+| --- | --- | --- |
+| Thank | `thank` | `/thank <player>` |
+| Purr | `purr` | `/murmur <player>` |
+| Handshake | `handshake` | `/handshake <player>` |
+| Hug | `hug` | `/hug <player>` |
+| Tight hug | `tight_hug` | `/hugmore <player>` |
+| Kiss | `kiss` | `/kiss <player>` |
+| Passionate kiss | `passionate_kiss` | `/kiiiss <player>` |
+| Declare love | `love` | `/looove <player>` |
+
+If another mod or plugin owns a shortcut, use the full command, for example `/interaction tight_hug Alex`. Paper also provides the namespaced form `/interaction:interaction tight_hug Alex`.
 
 ## Using the wheel
 
@@ -85,7 +102,7 @@ Your rules are saved locally in `config/interaction-incoming.json` and follow us
 | Setup | What happens when you use a gesture |
 | --- | --- |
 | **Client only** | Only you see the particles and messages and hear the sound. No gesture request is sent to the server, and the other player gets no notification. |
-| **Client + Fabric mod or Paper plugin on the server** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
+| **Fabric mod or Paper plugin on the server** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
 
 Interaction uses each player's Minecraft language, including for chat messages sent to players without the mod. If a translation isn't available for a language or an individual message, Interaction uses English.
 

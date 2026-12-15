@@ -1,6 +1,12 @@
 package rolano.interaction;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.context.CommandContext;
 import java.util.EnumMap;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.HashMap;
@@ -59,6 +65,25 @@ public final class Interaction implements ModInitializer {
     private final Map<UUID, EnumMap<Gesture, Long>> cooldowns = new HashMap<>();
 
     @Override public void onInitialize() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
+            var root = Commands.literal("interaction");
+            for (Gesture gesture : Gesture.values()) {
+                root.then(gestureCommand(Commands.literal(gesture.id), gesture));
+                String alias = switch (gesture) {
+                    case HUG -> "hug";
+                    case TIGHT_HUG -> "hugmore";
+                    case KISS -> "kiss";
+                    case HANDSHAKE -> "handshake";
+                    case PURR -> "murmur";
+                    case PASSIONATE_KISS -> "kiiiss";
+                    case LOVE -> "looove";
+                    case THANK -> "thank";
+                };
+                if (dispatcher.getRoot().getChild(alias) == null)
+                    dispatcher.register(gestureCommand(Commands.literal(alias), gesture));
+            }
+            dispatcher.register(root);
+        });
 
 
 
@@ -134,24 +159,46 @@ public final class Interaction implements ModInitializer {
         }
     }
 
+    private LiteralArgumentBuilder<CommandSourceStack> gestureCommand(
+            LiteralArgumentBuilder<CommandSourceStack> command, Gesture gesture) {
+        return command.then(Commands.argument("player", StringArgumentType.word())
+                .executes(context -> performCommand(context, gesture)));
+    }
+
+    private int performCommand(CommandContext<CommandSourceStack> context, Gesture gesture)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var source = context.getSource();
+        ServerPlayer from = source.getPlayerOrException();
+        ServerPlayer to = source.getServer().getPlayerList().getPlayerByName(
+                StringArgumentType.getString(context, "player"));
+        return perform(from, to, gesture.ordinal(), true) ? 1 : 0;
+    }
+
     private void perform(ServerPlayer from, Request request) {
-        var gestures = Gesture.values();
-        if (request.gesture >= gestures.length || from.isSpectator() || !from.isAlive()) return;
-        Gesture gesture = gestures[request.gesture];
-        GestureRules.Rule rule = rules.get(gesture);
-        if (!rule.enabled()) return;
-        String locale = locale(from);
         ServerLevel level = from.serverLevel();
-        ServerPlayer to = level.getServer().getPlayerList().getPlayer(request.target);
+        perform(from, level.getServer().getPlayerList().getPlayer(request.target), request.gesture, false);
+    }
+
+    private boolean perform(ServerPlayer from, ServerPlayer to, int action, boolean command) {
+        var gestures = Gesture.values();
+        if (action < 0 || action >= gestures.length || from.isSpectator() || !from.isAlive()) return false;
+        Gesture gesture = gestures[action];
+        GestureRules.Rule rule = rules.get(gesture);
+        String locale = locale(from);
+        if (!rule.enabled()) {
+            if (command) from.sendSystemMessage(Messages.text(locale, "interaction.unavailable").withStyle(ChatFormatting.RED));
+            return false;
+        }
+        ServerLevel level = from.serverLevel();
         if (to == null || to == from || !to.isAlive() || to.isSpectator() || to.level() != level
                 || !Gesture.inRange(from.distanceToSqr(to), rule.maxDistance()) || !from.hasLineOfSight(to)) {
             from.sendSystemMessage(Component.literal("⚠ | ").append(Messages.text(locale, "interaction.unavailable")).withStyle(ChatFormatting.RED));
-            return;
+            return false;
         }
 
         if (pending.contains(to.getUUID()) || incoming.getOrDefault(to.getUUID(), IncomingRules.OPEN).blocks(from.getGameProfile().getName(), gesture)) {
             from.sendSystemMessage(Messages.text(locale, "interaction.incoming.denied").withStyle(ChatFormatting.RED));
-            return;
+            return false;
         }
 
         long now = System.nanoTime();
@@ -160,7 +207,7 @@ public final class Interaction implements ModInitializer {
         if (last != null && remaining(now, last, rule) > 0) {
             long seconds = ceilSeconds(remaining(now, last, rule));
             from.displayClientMessage(Messages.text(locale, "interaction.cooldown", seconds).withStyle(ChatFormatting.RED), true);
-            return;
+            return false;
         }
         previous.put(gesture, now);
 
@@ -192,6 +239,7 @@ public final class Interaction implements ModInitializer {
                 }
             }
         });
+        return true;
     }
 
     static long remaining(long now, long last, GestureRules.Rule rule) {

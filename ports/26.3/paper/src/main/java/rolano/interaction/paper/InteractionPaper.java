@@ -15,6 +15,8 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -189,17 +191,63 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
             return;
         }
 
-        if (payload.length != 17 || player.getGameMode() == GameMode.SPECTATOR || player.isDead()) return;
+        if (payload.length != 17) return;
+        var request = Protocol.request(payload);
+        perform(player, getServer().getPlayer(request.target()), request.action(), false);
+    }
+
+    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Only players can use this command.");
+            return true;
+        }
+        Action action = null;
+        switch (command.getName()) {
+            case "hug" -> action = Action.HUG;
+            case "hugmore" -> action = Action.TIGHT_HUG;
+            case "kiss" -> action = Action.KISS;
+            case "handshake" -> action = Action.HANDSHAKE;
+            case "murmur" -> action = Action.PURR;
+            case "kiiiss" -> action = Action.PASSIONATE_KISS;
+            case "looove" -> action = Action.LOVE;
+            case "thank" -> action = Action.THANK;
+            default -> {
+                if (args.length != 2) return false;
+                for (Action candidate : ACTIONS) {
+                    if (candidate.id.equals(args[0])) {
+                        action = candidate;
+                        break;
+                    }
+                }
+            }
+        }
+        int nameIndex = command.getName().equals("interaction") ? 1 : 0;
+        if (action == null || args.length != nameIndex + 1) return false;
+        perform(player, getServer().getPlayerExact(args[nameIndex]), action.ordinal(), true);
+        return true;
+    }
+
+    @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        if (!(sender instanceof Player)) return List.of();
+        if (command.getName().equals("interaction") && args.length == 1) {
+            var matches = new ArrayList<String>();
+            for (Action action : ACTIONS) if (action.id.startsWith(args[0])) matches.add(action.id);
+            return matches;
+        }
+        return List.of();
+    }
+
+    private void perform(Player player, Player recipient, int index, boolean command) {
+        if (player.getGameMode() == GameMode.SPECTATOR || player.isDead() || index < 0 || index >= ACTIONS.length) return;
         long now = System.nanoTime();
         Session sender = session(player);
         if (sender.attemptAt != Long.MIN_VALUE && now - sender.attemptAt < MIN_ATTEMPT_NANOS) return;
         sender.attemptAt = now;
-        var request = Protocol.request(payload);
-        int index = request.action();
-        if (index >= ACTIONS.length) return;
         var rule = rules[index];
-        if (rule.distanceSquared == 0) return;
-        Player recipient = getServer().getPlayer(request.target());
+        if (rule.distanceSquared == 0) {
+            if (command) unavailable(player);
+            return;
+        }
         if (recipient == null || recipient == player || recipient.getGameMode() == GameMode.SPECTATOR || recipient.isDead()
                 || recipient.getWorld() != player.getWorld() || !player.canSee(recipient)) {
             unavailable(player);

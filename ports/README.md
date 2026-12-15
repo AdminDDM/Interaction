@@ -15,7 +15,7 @@ On Windows, use `gradlew.bat` instead. Use Java 25 for 26.x or Java 21 for 1.21.
 
 See the [main README](../README.md#installation) for the tested Fabric Loader, Fabric API, and Paper build for each version.
 
-## Verification
+## Baseline verification (1.0.2)
 
 | Minecraft | Fabric client and server | Paper bridge |
 | --- | --- | --- |
@@ -26,6 +26,6 @@ See the [main README](../README.md#installation) for the tested Fabric Loader, F
 | 1.21.1 | Live two-client test including real radial selection, gestures, effects, cooldown and distance | Live two-client test including gestures, permissions, distance, sounds and titles |
 | 1.20.1 | Live protocol plus graphical client test: wheel, rules, effects and reconnect | Live server protocol test: rules, localization, cooldown, distance, line of sight and reconnect |
 
-Verification is functional; these builds were not load-tested at high concurrency.
+Baseline verification is functional; these builds were not load-tested at high concurrency. See the [1.1.0 changelog](../CHANGELOG.md) for the server commands added in this update.
 
-[SHA-256 checksums](SHA256SUMS.txt) identify the twelve distributed port JARs. Paths are relative to the builds archive; binaries are not stored in these source directories.
+[SHA-256 checksums](SHA256SUMS.txt) identify the twelve 1.0.2 port JARs. Paths are relative to the builds archive; binaries are not stored in these source directories.
