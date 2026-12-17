@@ -1,6 +1,10 @@
 package rolano.interaction;
 
 import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+import net.minecraft.server.MinecraftServer;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import rolano.interaction.rules.ServerIncoming;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.EnumMap;
@@ -45,6 +49,7 @@ public final class Interaction implements ModInitializer {
     private final Set<UUID> pending = new HashSet<>();
 
     private GestureRules rules = new GestureRules();
+    private ServerIncoming serverIncoming;
     private final Map<UUID, EnumMap<Gesture, Long>> cooldowns = new HashMap<>();
 
     @Override public void onInitialize() {
@@ -65,6 +70,9 @@ public final class Interaction implements ModInitializer {
                 if (dispatcher.getRoot().getChild(alias) == null)
                     dispatcher.register(gestureCommand(Commands.literal(alias), gesture));
             }
+            root.then(incomingCommand());
+            root.then(incomingMutation("permit", false));
+            root.then(incomingMutation("restrict", false));
             dispatcher.register(root);
         });
         PayloadTypeRegistry.serverboundPlay().register(Request.TYPE, Request.CODEC);
@@ -72,6 +80,7 @@ public final class Interaction implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(IncomingRules.Sync.TYPE, IncomingRules.Sync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(IncomingRules.Ready.TYPE, IncomingRules.Ready.CODEC);
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            serverIncoming = new ServerIncoming(FabricLoader.getInstance().getConfigDir().resolve("interaction-incoming-server"));
             rules = GestureRules.load(FabricLoader.getInstance().getConfigDir().resolve("interaction-server.json"));
         });
         ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> {
@@ -91,6 +100,7 @@ public final class Interaction implements ModInitializer {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
             UUID owner = listener.player.getUUID();
+            serverIncoming.forget(owner);
             pending.remove(owner);
             incoming.remove(owner);
         });
@@ -107,6 +117,51 @@ public final class Interaction implements ModInitializer {
             pending.remove(owner);
         });
         ServerPlayNetworking.registerGlobalReceiver(Request.TYPE, (request, context) -> perform(context.player(), request));
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> incomingCommand() {
+        var incoming = Commands.literal("incoming").executes(c -> runIncoming(c));
+        incoming.then(Commands.literal("status")
+                .executes(c -> runIncoming(c, "status"))
+                .then(Commands.argument("player", StringArgument.word())
+                        .suggests(SuggestionProviders.serverOnly((server, c, b) -> suggestIncoming(server, b, "status")))
+                        .executes(c -> runIncoming(c, "status", StringArgument.getString(c, "player")))));
+        return incoming.then(incomingMutation("reset", true));
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> incomingMutation(String verb, boolean optional) {
+        var command = Commands.literal(verb);
+        var action = Commands.argument("action", StringArgument.word())
+                .suggests(SuggestionProviders.serverOnly((server, c, b) -> suggestIncoming(server, b, verb)));
+        if (optional) {
+            command.executes(c -> runIncoming(c, verb));
+            action.executes(c -> runIncoming(c, verb, StringArgument.getString(c, "action")));
+        }
+        action.then(Commands.argument("scope", StringArgument.greedyString())
+                .suggests(SuggestionProviders.serverOnly((server, c, b) -> suggestIncoming(server, b, verb, StringArgument.getString(c, "action"))))
+                .executes(c -> runIncoming(c, verb, StringArgument.getString(c, "action"),
+                        StringArgument.getString(c, "scope"))));
+        return command.then(action);
+    }
+
+    private java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestIncoming(
+            MinecraftServer server, SuggestionsBuilder builder, String... leading) {
+        String[] parts = java.util.Arrays.copyOf(leading, leading.length + 1);
+        parts[leading.length] = builder.getRemaining();
+        var online = server.getPlayerList().getPlayers().stream()
+                .map(p -> p.getGameProfile().name()).toList();
+        ServerIncoming.complete(parts, online).forEach(builder::suggest);
+        return builder.buildFuture();
+    }
+
+    private int runIncoming(CommandContext<CommandSourceStack> context, String... args)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var reply = serverIncoming.command(player.getUUID(), args);
+        var locale = player.clientInformation().language();
+        player.sendSystemMessage(Component.literal(reply.text(locale != null && locale.startsWith("ru")))
+                .withStyle(reply.success() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        return reply.success() ? 1 : 0;
     }
 
     private LiteralArgumentBuilder<CommandSourceStack> gestureCommand(
@@ -146,7 +201,8 @@ public final class Interaction implements ModInitializer {
             return false;
         }
 
-        if (pending.contains(to.getUUID()) || incoming.getOrDefault(to.getUUID(), IncomingRules.OPEN).blocks(from.getGameProfile().name(), gesture)) {
+        if (serverIncoming.blocks(to.getUUID(), from.getGameProfile().name(), gesture.id)
+                || pending.contains(to.getUUID()) || incoming.getOrDefault(to.getUUID(), IncomingRules.OPEN).blocks(from.getGameProfile().name(), gesture)) {
             from.sendSystemMessage(Messages.text(locale, "interaction.incoming.denied").withStyle(ChatFormatting.RED));
             return false;
         }

@@ -1,5 +1,5 @@
 name: Interaction
-version: '1.1.1'
+version: '1.2.0'
 main: rolano.interaction.paper.InteractionPaper
 api-version: '26.1.2'
 author: rolano
@@ -8,8 +8,11 @@ website: https://github.com/AdminDDM/Interaction
 
 commands:
   interaction:
-    description: Perform an Interaction gesture.
-    usage: /<command> <hug|tight_hug|kiss|handshake|purr|passionate_kiss|love|thank> <player>
+    description: Perform a gesture or manage your incoming rules.
+    usage: |-
+      /<command> <hug|tight_hug|kiss|handshake|purr|passionate_kiss|love|thank> <player>
+      /<command> <permit|restrict> <action> <global|player>
+      /<command> incoming [status|reset]
   hug:
     description: Perform the hug gesture.
     usage: /<command> <player>

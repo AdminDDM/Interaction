@@ -1,6 +1,8 @@
 package rolano.interaction;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import rolano.interaction.rules.ServerIncoming;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.EnumMap;
@@ -62,6 +64,7 @@ public final class Interaction implements ModInitializer {
     private final Set<UUID> rulesSent = new HashSet<>();
 
     private GestureRules rules = new GestureRules();
+    private ServerIncoming serverIncoming;
     private final Map<UUID, EnumMap<Gesture, Long>> cooldowns = new HashMap<>();
 
     @Override public void onInitialize() {
@@ -82,6 +85,9 @@ public final class Interaction implements ModInitializer {
                 if (dispatcher.getRoot().getChild(alias) == null)
                     dispatcher.register(gestureCommand(Commands.literal(alias), gesture));
             }
+            root.then(incomingCommand());
+            root.then(incomingMutation("permit", false));
+            root.then(incomingMutation("restrict", false));
             dispatcher.register(root);
         });
 
@@ -89,6 +95,7 @@ public final class Interaction implements ModInitializer {
 
 
         ServerLifecycleEvents.SERVER_STARTING.register(server -> {
+            serverIncoming = new ServerIncoming(FabricLoader.getInstance().getConfigDir().resolve("interaction-incoming-server"));
             rules = GestureRules.load(FabricLoader.getInstance().getConfigDir().resolve("interaction-server.json"));
         });
         ServerPlayConnectionEvents.JOIN.register((listener, sender, server) -> advertise(listener.player, sender));
@@ -110,6 +117,7 @@ public final class Interaction implements ModInitializer {
         });
         ServerPlayConnectionEvents.DISCONNECT.register((listener, server) -> {
             UUID owner = listener.player.getUUID();
+            serverIncoming.forget(owner);
             pending.remove(owner);
             readySent.remove(owner);
             rulesSent.remove(owner);
@@ -159,6 +167,51 @@ public final class Interaction implements ModInitializer {
         }
     }
 
+    private LiteralArgumentBuilder<CommandSourceStack> incomingCommand() {
+        var incoming = Commands.literal("incoming").executes(c -> runIncoming(c));
+        incoming.then(Commands.literal("status")
+                .executes(c -> runIncoming(c, "status"))
+                .then(Commands.argument("player", StringArgumentType.word())
+                        .suggests((c, b) -> suggestIncoming(c, b, "status"))
+                        .executes(c -> runIncoming(c, "status", StringArgumentType.getString(c, "player")))));
+        return incoming.then(incomingMutation("reset", true));
+    }
+
+    private LiteralArgumentBuilder<CommandSourceStack> incomingMutation(String verb, boolean optional) {
+        var command = Commands.literal(verb);
+        var action = Commands.argument("action", StringArgumentType.word())
+                .suggests((c, b) -> suggestIncoming(c, b, verb));
+        if (optional) {
+            command.executes(c -> runIncoming(c, verb));
+            action.executes(c -> runIncoming(c, verb, StringArgumentType.getString(c, "action")));
+        }
+        action.then(Commands.argument("scope", StringArgumentType.greedyString())
+                .suggests((c, b) -> suggestIncoming(c, b, verb, StringArgumentType.getString(c, "action")))
+                .executes(c -> runIncoming(c, verb, StringArgumentType.getString(c, "action"),
+                        StringArgumentType.getString(c, "scope"))));
+        return command.then(action);
+    }
+
+    private java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestIncoming(
+            CommandContext<CommandSourceStack> context, SuggestionsBuilder builder, String... leading) {
+        String[] parts = java.util.Arrays.copyOf(leading, leading.length + 1);
+        parts[leading.length] = builder.getRemaining();
+        var online = context.getSource().getServer().getPlayerList().getPlayers().stream()
+                .map(p -> p.getGameProfile().getName()).toList();
+        ServerIncoming.complete(parts, online).forEach(builder::suggest);
+        return builder.buildFuture();
+    }
+
+    private int runIncoming(CommandContext<CommandSourceStack> context, String... args)
+            throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        var player = context.getSource().getPlayerOrException();
+        var reply = serverIncoming.command(player.getUUID(), args);
+        var locale = locale(player);
+        player.sendSystemMessage(Component.literal(reply.text(locale != null && locale.startsWith("ru")))
+                .withStyle(reply.success() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        return reply.success() ? 1 : 0;
+    }
+
     private LiteralArgumentBuilder<CommandSourceStack> gestureCommand(
             LiteralArgumentBuilder<CommandSourceStack> command, Gesture gesture) {
         return command.then(Commands.argument("player", StringArgumentType.word())
@@ -196,7 +249,8 @@ public final class Interaction implements ModInitializer {
             return false;
         }
 
-        if (pending.contains(to.getUUID()) || incoming.getOrDefault(to.getUUID(), IncomingRules.OPEN).blocks(from.getGameProfile().getName(), gesture)) {
+        if (serverIncoming.blocks(to.getUUID(), from.getGameProfile().getName(), gesture.id)
+                || pending.contains(to.getUUID()) || incoming.getOrDefault(to.getUUID(), IncomingRules.OPEN).blocks(from.getGameProfile().getName(), gesture)) {
             from.sendSystemMessage(Messages.text(locale, "interaction.incoming.denied").withStyle(ChatFormatting.RED));
             return false;
         }

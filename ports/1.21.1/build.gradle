@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'rolano'
-version = '1.1.1'
+version = '1.2.0'
 
 repositories {
     exclusiveContent {
@@ -36,5 +36,7 @@ jar {
 }
 
 tasks.named('remapJar') {
-    archiveFileName = 'interaction-mc1.21.1-fabric-1.1.1.jar'
+    archiveFileName = 'interaction-mc1.21.1-fabric-1.2.0.jar'
 }
+
+sourceSets.main.java.srcDir file('../../shared/src/main/java')

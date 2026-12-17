@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'io.github.rolano'
-version = '1.1.1'
+version = '1.2.0'
 
 repositories {
     maven { url = 'https://maven.terraformersmc.com/releases/' }
@@ -33,3 +33,5 @@ jar {
 }
 
 loom { mixin.useLegacyMixinAp = false }
+
+sourceSets.main.java.srcDir file('../../shared/src/main/java')

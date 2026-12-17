@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'rolano'
-version = '1.1.1'
+version = '1.2.0'
 
 repositories {
     mavenCentral()
@@ -32,3 +32,5 @@ jar {
     archiveBaseName = 'interaction-paper-mc26.1.2'
     from '../LICENSE'
 }
+
+sourceSets.main.java.srcDir file('../shared/src/main/java')

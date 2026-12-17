@@ -6,7 +6,7 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 ## Installation
 
-**Interaction 1.1.1** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+**Interaction 1.2.0** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
 
 | Minecraft | Java | Tested Fabric Loader | Tested Fabric API | Tested Paper build | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -96,6 +96,19 @@ In the default or per-player wheel editor, click the center **Incoming actions**
 - Click the center gear to go back to the editor. If a gesture is blocked, the server tells only its sender and does not start a cooldown. A personal exception cannot enable a gesture that the server has disabled.
 
 ![Incoming actions wheel showing which gestures everyone is allowed or blocked from using](docs/media/incoming-rules.jpg)
+
+### Manage incoming gestures without the client mod
+
+On a server running Interaction 1.2.0 for Fabric or Paper, anyone can control **their own** incoming gestures:
+
+- `/interaction restrict kiss global` prevents everyone from sending you kisses unless you have an explicit player exception.
+- `/interaction permit kiss Steve` allows that gesture from Steve on this server.
+- `/interaction restrict all Steve` blocks all eight gestures from Steve.
+- `/interaction incoming status [player]` shows your server-side rules. `/interaction incoming reset kiss Steve` removes one exception; `/interaction incoming reset` clears all your server-side rules.
+
+Use an action ID from the commands table or `all`. In the last argument, `global` sets your default for other players, not a rule for the whole server. Use `player:Global` if a player's actual username is Global. Server command settings persist after reconnect and server restart. If you also use the client settings wheel, **either** set of rules can block a gesture; a server-side permit never bypasses a client-side block.
+
+### Client settings wheel
 
 Your rules are saved locally in `config/interaction-incoming.json` and follow usernames across servers. Your client sends its rules when you join a compatible server and whenever you change them. The server keeps them in memory only while you're connected and checks them before playing the effects. If you connect without the client mod, your previously set rules don't apply. Server-side rule files from older versions are not read or modified. A server without Interaction cannot enforce these rules; the settings screen shows a warning.
 

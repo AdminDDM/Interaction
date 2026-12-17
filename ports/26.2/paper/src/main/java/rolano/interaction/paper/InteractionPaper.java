@@ -23,6 +23,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRegisterChannelEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import rolano.interaction.rules.ServerIncoming;
 
 public final class InteractionPaper extends JavaPlugin implements Listener {
     private static final long MIN_ATTEMPT_NANOS = 100_000_000L;
@@ -32,6 +33,7 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
     private final Rule[] rules = new Rule[ACTIONS.length];
 
     private Translations translations;
+    private ServerIncoming serverIncoming;
     private byte[] rulesPayload;
 
     private enum Action {
@@ -103,6 +105,7 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
 
     @Override public void onEnable() {
         saveDefaultConfig();
+        serverIncoming = new ServerIncoming(getDataFolder().toPath().resolve("incoming"));
         translations = new Translations(getLogger());
         double[] distances = new double[ACTIONS.length];
         for (Action action : ACTIONS) {
@@ -136,6 +139,7 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
 
     @EventHandler public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
+        serverIncoming.forget(id);
         Session session = sessions.remove(id);
         if (session == null || session.lastGesture == null) return;
         long now = System.nanoTime();
@@ -201,6 +205,12 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
             sender.sendMessage("Only players can use this command.");
             return true;
         }
+        if (command.getName().equals("interaction") && args.length > 0 && incomingVerb(args[0])) {
+            var reply = serverIncoming.command(player.getUniqueId(), args);
+            player.sendMessage(Component.text(reply.text(player.locale().getLanguage().equals("ru")),
+                    reply.success() ? NamedTextColor.GREEN : NamedTextColor.RED));
+            return true;
+        }
         Action action = null;
         switch (command.getName()) {
             case "hug" -> action = Action.HUG;
@@ -227,11 +237,22 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
         return true;
     }
 
+    private static boolean incomingVerb(String arg) {
+        return arg.equalsIgnoreCase("permit") || arg.equalsIgnoreCase("restrict") || arg.equalsIgnoreCase("incoming");
+    }
+
     @Override public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
-        if (!(sender instanceof Player)) return List.of();
+        if (!(sender instanceof Player player)) return List.of();
+        if (command.getName().equals("interaction") && args.length > 1 && incomingVerb(args[0])) {
+            var names = args.length >= 3 ? getServer().getOnlinePlayers().stream()
+                    .filter(other -> other != player && player.canSee(other)).map(Player::getName).toList()
+                    : List.<String>of();
+            return ServerIncoming.complete(args, names);
+        }
         if (command.getName().equals("interaction") && args.length == 1) {
             var matches = new ArrayList<String>();
             for (Action action : ACTIONS) if (action.id.startsWith(args[0])) matches.add(action.id);
+            matches.addAll(ServerIncoming.complete(args, List.of()));
             return matches;
         }
         return List.of();
@@ -260,7 +281,8 @@ public final class InteractionPaper extends JavaPlugin implements Listener {
             return;
         }
         Session target = sessions.get(recipient.getUniqueId());
-        if (target != null && target.blocks(sender.name, index)) {
+        if ((target != null && target.blocks(sender.name, index))
+                || serverIncoming.blocks(recipient.getUniqueId(), sender.name, ACTIONS[index].id)) {
             player.sendMessage(translations.text(player.locale(), "interaction.incoming.denied").color(NamedTextColor.RED));
             return;
         }
