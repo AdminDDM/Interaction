@@ -1,0 +1,11 @@
+# Distances are in blocks (0.1–64). Cooldowns are in seconds (0–3600).
+# Restart the server after changing these settings. Player restrictions are not written here.
+gestures:
+  thank: { enabled: true, cooldownSeconds: 10, maxDistance: 3.0 }
+  purr: { enabled: true, cooldownSeconds: 10, maxDistance: 3.0 }
+  handshake: { enabled: true, cooldownSeconds: 10, maxDistance: 3.0 }
+  hug: { enabled: true, cooldownSeconds: 10, maxDistance: 3.0 }
+  tight_hug: { enabled: true, cooldownSeconds: 10, maxDistance: 3.0 }
+  kiss: { enabled: true, cooldownSeconds: 10, maxDistance: 3.0 }
+  passionate_kiss: { enabled: true, cooldownSeconds: 10, maxDistance: 3.0 }
+  love: { enabled: true, cooldownSeconds: 30, maxDistance: 3.0 }

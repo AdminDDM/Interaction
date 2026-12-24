@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "interaction",
+  "version": "1.2.0",
+  "name": "Interaction",
+  "description": "A radial menu for social gestures between players.",
+  "authors": [
+    "rolano"
+  ],
+  "contact": {
+    "sources": "https://github.com/AdminDDM/Interaction"
+  },
+  "license": "All Rights Reserved",
+  "icon": "assets/interaction/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "rolano.interaction.Interaction"
+    ],
+    "client": [
+      "rolano.interaction.InteractionClient"
+    ],
+    "modmenu": [
+      "rolano.interaction.InteractionModMenu"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

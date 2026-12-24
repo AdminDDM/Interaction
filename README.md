@@ -10,6 +10,7 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 | Minecraft | Java | Tested Fabric Loader | Tested Fabric API | Tested Paper build | Sources |
 | --- | --- | --- | --- | --- | --- |
+| 26.4.1 | 25 | 0.20.1 | 0.170.1+26.4.1 | 90 (beta) | [Port](ports/26.4.1/) |
 | 26.4 | 25 | 0.20.1 | 0.169.3+26.4 | 67 (alpha) | [Port](ports/26.4/) |
 | 26.3 | 25 | 0.20.1 | 0.169.0+26.3 | 277 | [Port](ports/26.3/) |
 | 26.2 | 25 | 0.20.1 | 0.161.1+26.2 | 135 | [Port](ports/26.2/) |
@@ -18,7 +19,7 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 | 1.21.1 | 21 | 0.19.3 | 0.116.12+1.21.1 | 133 | [Port](ports/1.21.1/) |
 | 1.20.1 | 17+ (tested on 21) | 0.19.3 | 0.92.13+1.20.1 | 196 | [Port](ports/1.20.1/) |
 
-The Paper 26.4 plugin was tested on build 67 alpha. Try it on a test server before deploying it to production. See [port verification and build instructions](ports/README.md).
+The Paper 26.4.1 plugin was tested on build 90 beta; Paper 26.4 was tested on build 67 alpha. Try it on a test server before deploying it to production. See [port verification and build instructions](ports/README.md).
 
 - **Client:** Put the Interaction JAR and Fabric API in your client's `mods` folder. This is all you need for the wheel and local effects.
 - **Fabric server (optional):** Put the same Interaction JAR and Fabric API in the server's `mods` folder.

@@ -1,0 +1,39 @@
+name: Interaction
+version: '1.2.0'
+main: rolano.interaction.paper.InteractionPaper
+api-version: '26.4.1'
+author: rolano
+description: Server-side support for the Interaction mod.
+website: https://github.com/AdminDDM/Interaction
+
+commands:
+  interaction:
+    description: Perform a gesture or manage your incoming rules.
+    usage: |-
+      /<command> <hug|tight_hug|kiss|handshake|purr|passionate_kiss|love|thank> <player>
+      /<command> <permit|restrict> <action> <global|player>
+      /<command> incoming [status|reset]
+  hug:
+    description: Perform the hug gesture.
+    usage: /<command> <player>
+  huuug:
+    description: Perform the tight hug gesture.
+    usage: /<command> <player>
+  kiss:
+    description: Perform the kiss gesture.
+    usage: /<command> <player>
+  handshake:
+    description: Perform the handshake gesture.
+    usage: /<command> <player>
+  purr:
+    description: Perform the purr gesture.
+    usage: /<command> <player>
+  kiiiss:
+    description: Perform the passionate kiss gesture.
+    usage: /<command> <player>
+  love:
+    description: Perform the love gesture.
+    usage: /<command> <player>
+  thank:
+    description: Perform the thank gesture.
+    usage: /<command> <player>

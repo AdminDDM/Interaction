@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+}
+
+group = 'rolano'
+version = '1.2.0'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+dependencies {
+    compileOnly 'io.papermc.paper:paper-api:26.4.1.build.90-beta'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+processResources {
+    from('../src/main/resources') {
+        include 'assets/interaction/lang/*.json'
+    }
+}
+
+jar {
+    archiveBaseName = 'interaction-paper-mc26.4.1'
+    from '../LICENSE'
+}
+
+sourceSets.main.java.srcDir file('../../../shared/src/main/java')
