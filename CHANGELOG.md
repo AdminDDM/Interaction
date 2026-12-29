@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 — Folia server support
+
+- Added a universal Java 17 Folia server JAR, compatible with the listed official Minecraft releases.
+- Region-owned gesture validation, viewer effects and reconnect cooldown cleanup.
+- Kept consent, saved incoming rules, range, line-of-sight, commands and the existing wheel packet protocol.
+- Previous Fabric and Paper/Purpur releases remain unchanged.
+
+See [Folia verification](docs/qa/folia-1.2.1.md).
+
 ## 1.2.0
 
 - Added `/interaction permit <action|all> <global|player>` and `/interaction restrict <action|all> <global|player>` on Fabric and Paper servers. Players can manage their own incoming gestures without installing the client mod.

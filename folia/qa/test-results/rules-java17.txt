@@ -1,0 +1,2 @@
+Incoming gesture rules: defaults, isolation, restart, case, overrides, reset, completion and corrupt-file protection passed
+CONCURRENT_RULES_PASS 5120

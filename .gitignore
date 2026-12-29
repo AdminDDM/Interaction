@@ -5,3 +5,12 @@
 *.iml
 
 .gradle/
+
+/folia/build/
+/folia/dist/
+/folia/qa/classes/
+/folia/qa/node_modules/
+/folia/qa/__pycache__/
+/folia/qa/results/
+/folia/qa/InteractionQA.jar
+/servers/

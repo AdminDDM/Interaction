@@ -1,0 +1,123 @@
+PASS 1 plugin enabled with expected scheduler
+PASS 2 joined QAActor
+PASS 3 server ready and rule distances QAActor
+PASS 4 joined QATarget
+PASS 5 server ready and rule distances QATarget
+PASS 6 joined QARemote
+PASS 7 server ready and rule distances QARemote
+PASS 8 joined QASecond
+PASS 9 server ready and rule distances QASecond
+PASS 10 joined QAVanilla
+PASS 11 distinct server-owned regions checked
+PASS 12 thank denied (interaction.incoming.denied)
+PASS 13 no disallowed recipient notification
+PASS 14 first region hug outgoing
+PASS 15 first region hug incoming
+PASS 16 second region hug outgoing
+PASS 17 second region hug incoming
+PASS 18 vanilla nearby viewer receives particles
+PASS 19 no cross-region gesture chat
+PASS 20 sender sound
+PASS 21 first region tight_hug outgoing
+PASS 22 first region tight_hug incoming
+PASS 23 second region tight_hug outgoing
+PASS 24 second region tight_hug incoming
+PASS 25 vanilla nearby viewer receives particles
+PASS 26 no cross-region gesture chat
+PASS 27 sender sound
+PASS 28 first region kiss outgoing
+PASS 29 first region kiss incoming
+PASS 30 second region kiss outgoing
+PASS 31 second region kiss incoming
+PASS 32 vanilla nearby viewer receives particles
+PASS 33 no cross-region gesture chat
+PASS 34 sender sound
+PASS 35 first region handshake outgoing
+PASS 36 first region handshake incoming
+PASS 37 second region handshake outgoing
+PASS 38 second region handshake incoming
+PASS 39 vanilla nearby viewer receives particles
+PASS 40 no cross-region gesture chat
+PASS 41 sender sound
+PASS 42 first region purr outgoing
+PASS 43 first region purr incoming
+PASS 44 second region purr outgoing
+PASS 45 second region purr incoming
+PASS 46 vanilla nearby viewer receives particles
+PASS 47 no cross-region gesture chat
+PASS 48 sender sound
+PASS 49 first region passionate_kiss outgoing
+PASS 50 first region passionate_kiss incoming
+PASS 51 second region passionate_kiss outgoing
+PASS 52 second region passionate_kiss incoming
+PASS 53 vanilla nearby viewer receives particles
+PASS 54 no cross-region gesture chat
+PASS 55 sender sound
+PASS 56 recipient title
+PASS 57 first region love outgoing
+PASS 58 first region love incoming
+PASS 59 second region love outgoing
+PASS 60 second region love incoming
+PASS 61 vanilla nearby viewer receives particles
+PASS 62 no cross-region gesture chat
+PASS 63 sender sound
+PASS 64 recipient title
+PASS 65 first region thank outgoing
+PASS 66 first region thank incoming
+PASS 67 second region thank outgoing
+PASS 68 second region thank incoming
+PASS 69 vanilla nearby viewer receives particles
+PASS 70 no cross-region gesture chat
+PASS 71 per-action cooldown
+PASS 72 cooldown blocks recipient
+PASS 73 joined QAActor
+PASS 74 server ready and rule distances QAActor
+PASS 75 cooldown survives reconnect
+PASS 76 restrict kiss global saved
+PASS 77 restrict thank global saved
+PASS 78 kiss denied (interaction.incoming.denied)
+PASS 79 no disallowed recipient notification
+PASS 80 thank denied (interaction.incoming.denied)
+PASS 81 no disallowed recipient notification
+PASS 82 permit kiss QAActor saved
+PASS 83 QAActor kiss outgoing
+PASS 84 QATarget kiss incoming
+PASS 85 hug denied (interaction.incoming.denied)
+PASS 86 no disallowed recipient notification
+PASS 87 QAActor hug outgoing
+PASS 88 QATarget hug incoming
+PASS 89 purr denied (interaction.incoming.denied)
+PASS 90 no disallowed recipient notification
+PASS 91 thank denied (interaction.unavailable)
+PASS 92 no disallowed recipient notification
+PASS 93 thank denied (interaction.unavailable)
+PASS 94 no disallowed recipient notification
+PASS 95 thank denied (interaction.unavailable)
+PASS 96 no disallowed recipient notification
+PASS 97 thank denied (interaction.unavailable)
+PASS 98 no disallowed recipient notification
+PASS 99 thank denied (interaction.unavailable)
+PASS 100 no disallowed recipient notification
+PASS 101 QAActor thank outgoing
+PASS 102 QATarget thank incoming
+PASS 103 QAVanilla handshake outgoing
+PASS 104 QAActor handshake incoming
+PASS 105 QASecond handshake outgoing
+PASS 106 QAActor handshake incoming
+PASS 107 restrict all global saved
+PASS 108 joined QATarget
+PASS 109 purr denied (interaction.incoming.denied)
+PASS 110 no disallowed recipient notification
+PASS 111 clean shutdown
+PASS 112 no Folia thread ownership or plugin exception
+PASS 113 plugin enabled with expected scheduler
+PASS 114 joined QAActor
+PASS 115 joined QATarget
+PASS 116 passionate_kiss denied (interaction.incoming.denied)
+PASS 117 no disallowed recipient notification
+PASS 118 incoming reset saved
+PASS 119 QAActor passionate_kiss outgoing
+PASS 120 QATarget passionate_kiss incoming
+PASS 121 clean shutdown
+PASS 122 no Folia thread ownership or plugin exception
+QA_DONE folia 1.21.8 122

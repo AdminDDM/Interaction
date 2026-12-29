@@ -6,7 +6,7 @@ Interaction adds a radial menu for social gestures in Minecraft. Look at another
 
 ## Installation
 
-**Interaction 1.2.0** supports the Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
+**Interaction 1.2.0** supports the Fabric and Paper Minecraft Java Edition versions below. Use the JAR for your exact game version. [Fabric Loader](https://fabricmc.net/use/installer/) and [Fabric API](https://modrinth.com/mod/fabric-api) are required wherever the Fabric JAR is installed; [Mod Menu](https://modrinth.com/mod/modmenu) is optional.
 
 | Minecraft | Java | Tested Fabric Loader | Tested Fabric API | Tested Paper build | Sources |
 | --- | --- | --- | --- | --- | --- |
@@ -24,12 +24,24 @@ The Paper 26.4.1 plugin was tested on build 90 beta; Paper 26.4 was tested on bu
 - **Client:** Put the Interaction JAR and Fabric API in your client's `mods` folder. This is all you need for the wheel and local effects.
 - **Fabric server (optional):** Put the same Interaction JAR and Fabric API in the server's `mods` folder.
 - **Paper server (optional):** Put the separate Interaction Paper plugin JAR for your Minecraft version in the server's `plugins` folder. It does not require Fabric or Fabric API. The client mod is optional for server commands.
+- **Folia server:** Install the single Interaction 1.2.1 Folia JAR in the server's `plugins` folder. Choose a matching Fabric client build if you want the wheel; vanilla commands need no mod.
+
+### Folia compatibility (1.2.1)
+
+| Minecraft | Java |
+| --- | --- |
+| 1.20.1, 1.20.2, 1.20.4 | 17 |
+| 1.20.6, 1.21.4, 1.21.5, 1.21.6, 1.21.8, 1.21.11 | 21 |
+| 26.1.2, 26.2, 26.3 | 25 |
+
+The same server JAR runs on these listed Folia releases. Gestures are validated on the participants' owning region; player effects are sent on each viewer's entity scheduler. If a target is in a different independently ticking region, a gesture is unavailable until both players are in the same safely owned region. Player name suggestions for incoming rules are limited to visible, locally owned players on Folia; typing any valid Minecraft username still works. See the [Folia test report](docs/qa/folia-1.2.1.md). No official Folia builds exist for 26.4 or 26.4.1.
+
 
 On both server types, players without the client mod can send gestures with commands and receive their effects. The client mod is required for the wheel and personal rules.
 
 ## Server commands
 
-Starting in **1.1.0**, any player can use `/interaction <action> <player>` on a server with Interaction for Fabric or Paper. Use the player's Minecraft username, not a display nickname or selector. No client mod is needed. The wheel and commands share the same cooldown, server settings, distance and line-of-sight checks, and the recipient's synced rules.
+Starting in **1.1.0** for Fabric/Paper (1.2.1 for Folia), any player can use `/interaction <action> <player>` on a server with Interaction. Use the player's Minecraft username, not a display nickname or selector. No client mod is needed. The wheel and commands share the same cooldown, server settings, distance and line-of-sight checks, and the recipient's synced rules.
 
 | Action | Action ID | Shortcut |
 | --- | --- | --- |
@@ -100,7 +112,7 @@ In the default or per-player wheel editor, click the center **Incoming actions**
 
 ### Manage incoming gestures without the client mod
 
-On a server running Interaction 1.2.0 for Fabric or Paper, anyone can control **their own** incoming gestures:
+On a server running Interaction 1.2.0+ for Fabric/Paper or 1.2.1+ for Folia, anyone can control **their own** incoming gestures:
 
 - `/interaction restrict kiss global` prevents everyone from sending you kisses unless you have an explicit player exception.
 - `/interaction permit kiss Steve` allows that gesture from Steve on this server.
@@ -118,7 +130,7 @@ Your rules are saved locally in `config/interaction-incoming.json` and follow us
 | Setup | What happens when you use a gesture |
 | --- | --- |
 | **Client only** | Only you see the particles and messages and hear the sound. No gesture request is sent to the server, and the other player gets no notification. |
-| **Fabric mod or Paper plugin on the server** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
+| **Fabric mod or Paper/Folia plugin on the server** | Both participants get their own chat message and on-screen effects, even if the recipient uses a vanilla client. Nearby players can see particles and hear most sounds. Purr audio is sent only to the two participants, and Thank is silent. |
 
 Interaction uses each player's Minecraft language, including for chat messages sent to players without the mod. If a translation isn't available for a language or an individual message, Interaction uses English.
 
@@ -138,7 +150,7 @@ Both server implementations use the same action IDs, options, and defaults. Edit
 }
 ```
 
-### Paper: `plugins/Interaction/config.yml`
+### Paper/Folia: `plugins/Interaction/config.yml`
 
 ```yaml
 gestures:
@@ -155,13 +167,13 @@ gestures:
 ```
 
 - **`enabled`:** Defaults to `true`. Disabled actions are removed from the live wheel on that server without changing saved layouts.
-- **`cooldownSeconds`:** Accepts 0–3,600 seconds; `0` turns off that action's cooldown. Paper still limits incoming action attempts to one every 100 ms per sender.
+- **`cooldownSeconds`:** Accepts 0–3,600 seconds; `0` turns off that action's cooldown. Paper/Folia still limits incoming action attempts to one every 100 ms per sender.
 - **`maxDistance`:** Distance in blocks, from 0.1 to 64. Defaults to `3.0`.
 - **Action IDs:** `thank`, `purr`, `handshake`, `hug`, `tight_hug`, `kiss`, `passionate_kiss`, `love`. Omitted actions or fields use their defaults.
 
 ## Build from source
 
-With Java 25, run `./gradlew build` for the 26.1.2 Fabric mod or `./gradlew -p paper build` for the 26.1.2 Paper plugin. For another version, see the [port build commands](ports/README.md).
+With Java 25, run `./gradlew build` for the 26.1.2 Fabric mod or `./gradlew -p paper build` for the 26.1.2 Paper plugin. For another version, see the [port build commands](ports/README.md). Build the Java 17 Folia universal server JAR with `folia/build.sh /path/to/expanded-folia-1.20.1` using an available JDK. See [Folia QA reproduction](folia/qa/README.md).
 
 ## Languages
 
@@ -169,6 +181,6 @@ Interaction includes 19 locale files: Arabic (Saudi Arabia), Chinese (Simplified
 
 ## License
 
-[All Rights Reserved](LICENSE). You may install and run official releases of the Fabric mod and Paper plugin.
+[All Rights Reserved](LICENSE). You may install and run official releases of the Fabric mod and Paper/Folia plugin.
 
 By **rolano**.

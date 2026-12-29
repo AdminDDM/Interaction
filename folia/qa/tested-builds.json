@@ -1,0 +1,172 @@
+[
+  {
+    "project": "folia",
+    "version": "1.20.1",
+    "build": 17,
+    "channel": "ALPHA",
+    "sha256": "c533d8886c60e1db17ebcf841b862731ab0a18d72377f37189930c3324eb7759",
+    "assertions": 122,
+    "java": 17,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.20.2",
+    "build": 20,
+    "channel": "ALPHA",
+    "sha256": "d01746e0176b6ef1ae0bef65bc3fa44e2f2063eaa8ab78f9e941345268d4c9e5",
+    "assertions": 122,
+    "java": 17,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.20.4",
+    "build": 31,
+    "channel": "ALPHA",
+    "sha256": "b0d55be3ba19cb6e040f0e7fba400e5224a271fbc7db73a9683aef7468425af9",
+    "assertions": 122,
+    "java": 17,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.20.6",
+    "build": 6,
+    "channel": "ALPHA",
+    "sha256": "a30625d8824b03aae64898b001b46bdc4424b0e5caee1a370af7b444d8ec361a",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.21.4",
+    "build": 6,
+    "channel": "ALPHA",
+    "sha256": "dcf2333211c1468c8eddc482bc8549600818cc661a709124a79c752f8fa2ac3a",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.21.5",
+    "build": 12,
+    "channel": "ALPHA",
+    "sha256": "ebeb8f2f9e97fd972c89ebc276bc547c6194c6542d3a1884e3cfef7228f69cdb",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.21.6",
+    "build": 6,
+    "channel": "STABLE",
+    "sha256": "917a8abaa542c1d0ef0e969693e227a7bfe1c42e671aaa806309e00a64efc234",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.21.8",
+    "build": 6,
+    "channel": "STABLE",
+    "sha256": "233843cfd5001b6f658fcab549178d694cc37f0277d004ea295de0a94c57278f",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "1.21.11",
+    "build": 14,
+    "channel": "STABLE",
+    "sha256": "f52c408490a0225611e67907a3ca19f7e6da2c6bc899e715d5f46844e7103c39",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "26.1.2",
+    "build": 8,
+    "channel": "STABLE",
+    "sha256": "607afd1c3320008e1ffd2eaee6780ace4419d5f8c527b75e79f259be79ebf57b",
+    "assertions": 122,
+    "java": 25,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "26.2",
+    "build": 7,
+    "channel": "BETA",
+    "sha256": "128a634192261cd38bb4a5dc54075018a0f896fd6c6f529e37dca6e99e32b3b3",
+    "assertions": 122,
+    "java": 25,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "folia",
+    "version": "26.3",
+    "build": 31,
+    "channel": "STABLE",
+    "sha256": "c6c4db65d72cad13f3c6b3ebb994298c787db4b71e849ce44153876b349a086e",
+    "assertions": 122,
+    "java": 25,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "paper",
+    "version": "1.20.1",
+    "build": 196,
+    "channel": "STABLE",
+    "sha256": "234a9b32098100c6fc116664d64e36ccdb58b5b649af0f80bcccb08b0255eaea",
+    "assertions": 122,
+    "java": 17,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "paper",
+    "version": "1.21.4",
+    "build": 232,
+    "channel": "STABLE",
+    "sha256": "5ee4f542f628a14c644410b08c94ea42e772ef4d29fe92973636b6813d4eaffc",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "paper",
+    "version": "1.21.11",
+    "build": 133,
+    "channel": "STABLE",
+    "sha256": "2b1e11c038d4ea44d7932c3bbd00c41b120f7e5b7824dd008fdc4dd18e5e8db1",
+    "assertions": 122,
+    "java": 21,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "paper",
+    "version": "26.1.2",
+    "build": 74,
+    "channel": "STABLE",
+    "sha256": "1d70b1dab9cf4a6de615209a536f3a45a2186240253c428213ce2188ab95e5f7",
+    "assertions": 122,
+    "java": 25,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  },
+  {
+    "project": "paper",
+    "version": "26.4.1",
+    "build": 94,
+    "channel": "BETA",
+    "sha256": "63ed116cc87ad2741044ee235b12f1bbcceddbf5699dfbfda6b528e2acf64010",
+    "assertions": 122,
+    "java": 25,
+    "plugin_sha256": "0113d55ab1b44d7455beccbf46b76ab9910bb22a4899a5c46cbbbf2732dc274b"
+  }
+]
