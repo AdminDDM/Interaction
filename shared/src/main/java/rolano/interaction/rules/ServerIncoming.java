@@ -26,7 +26,7 @@ public final class ServerIncoming {
     private static final Rules UNREADABLE = new Rules(ALL, Map.of(), false);
 
     private final Path directory;
-    private final Map<UUID, Rules> online = new HashMap<>();
+    private final Map<UUID, Rules> online = new java.util.concurrent.ConcurrentHashMap<>();
 
     public ServerIncoming(Path directory) { this.directory = directory; }
 
